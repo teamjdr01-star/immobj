@@ -1,0 +1,3157 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ImmoBenin - Location et vente de biens immobiliers</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        /* Variables CSS */
+        :root {
+            --primary-color: #2c5aa0;
+            --secondary-color: #f8a41c;
+            --light-color: #f8f9fa;
+            --dark-color: #343a40;
+            --success-color: #28a745;
+            --danger-color: #dc3545;
+            --border-radius: 8px;
+            --box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Reset et styles de base */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f5f5;
+            color: var(--dark-color);
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+
+        /* En-tête */
+        header {
+            background-color: white;
+            box-shadow: var(--box-shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo h1 {
+            color: var(--primary-color);
+            font-size: 1.8rem;
+            margin-left: 10px;
+        }
+
+        .logo-icon {
+            font-size: 2rem;
+            color: var(--secondary-color);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            align-items: center;
+        }
+
+        .nav-links li {
+            margin-left: 20px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark-color);
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-color);
+        }
+
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .auth-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .auth-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .auth-btn:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .auth-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 45px;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: var(--box-shadow);
+            border-radius: var(--border-radius);
+            z-index: 1000;
+            padding: 10px 0;
+        }
+
+        .auth-dropdown.show {
+            display: block;
+        }
+
+        .auth-dropdown a {
+            display: block;
+            padding: 10px 20px;
+            text-decoration: none;
+            color: var(--dark-color);
+            transition: background-color 0.3s;
+        }
+
+        .auth-dropdown a:hover {
+            background-color: var(--light-color);
+        }
+
+        .user-menu {
+            position: relative;
+            display: inline-block;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .user-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 50px;
+            background-color: white;
+            min-width: 200px;
+            box-shadow: var(--box-shadow);
+            border-radius: var(--border-radius);
+            z-index: 1000;
+            padding: 10px 0;
+        }
+
+        .user-dropdown.show {
+            display: block;
+        }
+
+        .user-dropdown a {
+            display: block;
+            padding: 10px 20px;
+            text-decoration: none;
+            color: var(--dark-color);
+            transition: background-color 0.3s;
+        }
+
+        .user-dropdown a:hover {
+            background-color: var(--light-color);
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #1e4680;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #218838;
+        }
+
+        .btn-warning {
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 8px 12px;
+        }
+
+        .btn-warning:hover {
+            background-color: #e69500;
+        }
+
+        .btn-danger {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #c82333;
+        }
+
+        /* Section Hero */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.6)), url('https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1200&q=80') no-repeat center center/cover;
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+        }
+
+        .hero h2 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+        }
+
+        .search-bar {
+            display: flex;
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            flex-wrap: wrap;
+        }
+
+        .search-bar input, .search-bar select {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            outline: none;
+            min-width: 150px;
+        }
+
+        .search-bar button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        /* Section des fonctionnalités */
+        .features {
+            padding: 80px 0;
+            background-color: white;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title h2 {
+            font-size: 2rem;
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .feature-card {
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            text-align: center;
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 3rem;
+            color: var(--primary-color);
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark-color);
+        }
+
+        /* Section des biens récents */
+        .properties {
+            padding: 80px 0;
+        }
+
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .property-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--box-shadow);
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .property-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .property-image {
+            height: 200px;
+            background-color: #ddd;
+            background-size: cover;
+            background-position: center;
+            position: relative;
+        }
+
+        .property-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .badge-location {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .badge-vente {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .property-info {
+            padding: 20px;
+        }
+
+        .property-price {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .property-title {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+        }
+
+        .property-location {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            color: #666;
+        }
+
+        .property-location i {
+            margin-right: 5px;
+        }
+
+        .property-features {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* Page de détail d'une propriété */
+        .property-detail {
+            padding: 40px 0;
+            background-color: white;
+        }
+
+        .property-detail-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .property-gallery {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .main-image {
+            grid-column: 1 / -1;
+            height: 300px;
+            background-color: #ddd;
+            background-size: cover;
+            background-position: center;
+            border-radius: var(--border-radius);
+        }
+
+        .thumbnail {
+            height: 130px; /* Augmentation de la hauteur */
+            background-color: #ddd;
+            background-size: cover;
+            background-position: center;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+        }
+
+        /* Centrer la dernière image si nombre impair */
+        .property-gallery .thumbnail:last-child:nth-child(odd) {
+            grid-column: 1 / -1;
+            justify-self: center;
+            width: 50%;
+        }
+
+        .property-info-detail {
+            padding: 20px;
+        }
+
+        .property-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .property-type {
+            background-color: var(--light-color);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .property-description {
+            margin-bottom: 30px;
+        }
+
+        .property-features-detail {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            margin-right: 10px;
+            color: var(--primary-color);
+        }
+
+        .map-container {
+            height: 300px;
+            background-color: #eee;
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        #property-map, #location-map {
+            height: 100%;
+            width: 100%;
+        }
+
+        .contact-bailleur {
+            background-color: var(--light-color);
+            padding: 20px;
+            border-radius: var(--border-radius);
+        }
+
+        .contact-info {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .contact-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: #ddd;
+            margin-right: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        /* Pied de page */
+        footer {
+            background-color: var(--dark-color);
+            color: white;
+            padding: 50px 0 20px;
+        }
+
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        .footer-column h3 {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 10px;
+        }
+
+        .footer-column a {
+            color: #ccc;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-column a:hover {
+            color: white;
+        }
+
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            color: #ccc;
+            font-size: 0.9rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            border-radius: var(--border-radius);
+            width: 90%;
+            max-width: 500px;
+            padding: 30px;
+            position: relative;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-large {
+            max-width: 700px;
+        }
+
+        .modal-xlarge {
+            max-width: 900px;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: var(--primary-color);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .form-group label.required::after {
+            content: " *";
+            color: var(--danger-color);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+        }
+
+        .form-group textarea {
+            height: 100px;
+            resize: vertical;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .checkbox-group input {
+            width: auto;
+            margin-top: 5px;
+        }
+
+        .password-requirements {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .password-error {
+            color: var(--danger-color);
+            font-size: 0.8rem;
+            margin-top: 5px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .password-input {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .file-upload {
+            border: 2px dashed #ddd;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary-color);
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        .image-preview {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .preview-item {
+            position: relative;
+            height: 100px;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: var(--danger-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        /* Tableau de bord */
+        .dashboard {
+            padding: 40px 0;
+            background-color: white;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        .profile-sidebar {
+            background-color: var(--light-color);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            text-align: center;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            border: 3px solid var(--secondary-color);
+        }
+
+        .profile-name {
+            font-size: 1.5rem;
+            margin-bottom: 5px;
+        }
+
+        .profile-type {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background-color: white;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--box-shadow);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .affiliate-link {
+            background-color: white;
+            padding: 15px;
+            border-radius: var(--border-radius);
+            margin-top: 20px;
+        }
+
+        .affiliate-code {
+            background-color: var(--light-color);
+            padding: 10px;
+            border-radius: var(--border-radius);
+            font-family: monospace;
+            margin-top: 10px;
+            word-break: break-all;
+        }
+
+        .dashboard-content {
+            background-color: var(--light-color);
+            padding: 30px;
+            border-radius: var(--border-radius);
+        }
+
+        .dashboard-actions {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .subscription-info {
+            background-color: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            margin-bottom: 20px;
+            box-shadow: var(--box-shadow);
+        }
+
+        .subscription-plan {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .subscription-expiry {
+            color: #666;
+        }
+
+        /* Page Comment ça marche */
+        .how-it-works-page {
+            padding: 80px 0;
+            background-color: white;
+        }
+
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        .step-card {
+            background-color: var(--light-color);
+            padding: 30px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            box-shadow: var(--box-shadow);
+        }
+
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin: 0 auto 20px;
+        }
+
+        /* Page Plans d'abonnement */
+        .subscription-plans-page {
+            padding: 80px 0;
+            background-color: white;
+        }
+
+        .plans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-top: 50px;
+        }
+
+        .plan-card {
+            background-color: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--box-shadow);
+            text-align: center;
+            border: 2px solid #eee;
+            transition: transform 0.3s, border-color 0.3s;
+            position: relative;
+        }
+
+        .plan-card.featured {
+            border-color: var(--secondary-color);
+            transform: scale(1.05);
+        }
+
+        .plan-card.featured::before {
+            content: "POPULAIRE";
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: var(--secondary-color);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .plan-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .plan-card.featured:hover {
+            transform: scale(1.05) translateY(-5px);
+        }
+
+        .plan-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .plan-price {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--dark-color);
+            margin-bottom: 20px;
+        }
+
+        .plan-period {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .plan-features {
+            list-style: none;
+            margin: 20px 0;
+            text-align: left;
+        }
+
+        .plan-features li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+        }
+
+        .plan-features li:last-child {
+            border-bottom: none;
+        }
+
+        .plan-features li::before {
+            content: "✓";
+            color: var(--success-color);
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        /* Mes annonces */
+        .my-properties {
+            padding: 40px 0;
+            background-color: white;
+        }
+
+        .property-actions {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Message de recherche vide */
+        .no-results {
+            text-align: center;
+            padding: 60px 20px;
+            background-color: var(--light-color);
+            border-radius: var(--border-radius);
+            margin: 20px 0;
+        }
+
+        .no-results-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #ccc;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .nav-links {
+                margin-top: 15px;
+                flex-direction: column;
+                width: 100%;
+            }
+
+            .nav-links li {
+                margin: 5px 0;
+            }
+
+            .auth-buttons {
+                margin-top: 15px;
+                width: 100%;
+                justify-content: flex-start;
+            }
+
+            .search-bar {
+                flex-direction: column;
+            }
+
+            .search-bar input, .search-bar select, .search-bar button {
+                width: 100%;
+                margin-bottom: 10px;
+            }
+
+            .property-detail-container {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .property-gallery .thumbnail:last-child:nth-child(odd) {
+                width: 100%;
+            }
+
+            .plans-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .plan-card.featured {
+                transform: none;
+            }
+
+            .plan-card.featured:hover {
+                transform: translateY(-5px);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- En-tête -->
+    <header>
+        <div class="container">
+            <nav class="navbar">
+                <div class="logo">
+                    <span class="logo-icon">🏠</span>
+                    <h1>ImmoBenin</h1>
+                </div>
+                <ul class="nav-links">
+                    <li><a href="#accueil">Accueil</a></li>
+                    <li><a href="#proprietes">Propriétés</a></li>
+                    <li><a href="#comment-ca-marche-page">Comment ça marche</a></li>
+                    <li><a href="#abonnements">Plans</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                    <li><button class="btn btn-warning" id="publishBtn">Publier une annonce</button></li>
+                </ul>
+                <div class="auth-buttons">
+                    <div class="auth-menu" id="authMenu">
+                        <button class="auth-btn" id="authBtn">Connexion</button>
+                        <div class="auth-dropdown" id="authDropdown">
+                            <a href="#" id="loginBtn">Se connecter</a>
+                            <a href="#" id="registerBtn">Créer un compte</a>
+                        </div>
+                    </div>
+                    <div class="user-menu" id="userMenu" style="display: none;">
+                        <div class="user-avatar" id="userAvatar">U</div>
+                        <div class="user-dropdown" id="userDropdown">
+                            <a href="#" id="dashboardBtn">Tableau de bord</a>
+                            <a href="#" id="myPropertiesBtn">Gérer mes annonces</a>
+                            <a href="#" id="subscriptionPlansBtn">Plans d'abonnement</a>
+                            <a href="#" id="profileBtn">Mon profil</a>
+                            <a href="#" id="logoutBtn">Déconnexion</a>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Section Hero -->
+    <section class="hero" id="accueil">
+        <div class="container">
+            <h2>Trouvez le bien immobilier idéal au Bénin</h2>
+            <p>Location et vente de maisons, appartements, parcelles et locaux commerciaux dans toutes les villes du Bénin.</p>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Rechercher par ville ou quartier...">
+                <select id="commune">
+                    <option value="">Toutes les communes</option>
+                    <!-- Les communes seront chargées dynamiquement -->
+                </select>
+                <select id="typeBien">
+                    <option value="">Type de bien</option>
+                    <option value="maison">Maison</option>
+                    <option value="appartement">Appartement</option>
+                    <option value="appartement-meuble">Appartement meublé</option>
+                    <option value="chambre">Chambre</option>
+                    <option value="boutique">Boutique</option>
+                    <option value="bureau">Bureau</option>
+                    <option value="magasin">Magasin</option>
+                    <option value="immeuble">Immeuble</option>
+                    <option value="parcelle">Parcelle</option>
+                </select>
+                <select id="typeOffre">
+                    <option value="">Type d'offre</option>
+                    <option value="location">Location</option>
+                    <option value="vente">Vente</option>
+                </select>
+                <select id="budgetMax">
+                    <option value="">Budget max</option>
+                    <option value="50000">50,000 FCFA</option>
+                    <option value="100000">100,000 FCFA</option>
+                    <option value="150000">150,000 FCFA</option>
+                    <option value="200000">200,000 FCFA</option>
+                    <option value="300000">300,000 FCFA</option>
+                    <option value="500000">500,000 FCFA</option>
+                    <option value="1000000">1,000,000 FCFA</option>
+                    <option value="5000000">5,000,000 FCFA</option>
+                    <option value="10000000">10,000,000 FCFA</option>
+                    <option value="20000000">20,000,000 FCFA</option>
+                    <option value="50000000">50,000,000 FCFA</option>
+                </select>
+                <button id="searchButton">Rechercher</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Fonctionnalités (uniquement sur l'accueil) -->
+    <section class="features" id="comment-ca-marche">
+        <div class="container">
+            <div class="section-title">
+                <h2>Comment ça marche</h2>
+                <p>Une plateforme simple et efficace pour trouver ou proposer un bien à louer ou à vendre</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🔍</div>
+                    <h3>Recherchez</h3>
+                    <p>Parcourez notre catalogue de propriétés disponibles selon vos critères de recherche.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">👁️</div>
+                    <h3>Visualisez</h3>
+                    <p>Consultez les détails, photos, localisation et géolocalisation des biens qui vous intéressent.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">💬</div>
+                    <h3>Contactez</h3>
+                    <p>Contactez directement les bailleurs ou vendeurs pour négocier les termes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section Propriétés récentes -->
+    <section class="properties" id="proprietes">
+        <div class="container">
+            <div class="section-title">
+                <h2>Annonces récentes</h2>
+                <p>Découvrez les dernières propriétés ajoutées à notre plateforme</p>
+            </div>
+            <div class="properties-grid" id="propertiesList">
+                <!-- Les propriétés seront chargées dynamiquement ici -->
+            </div>
+            <div id="noResultsMessage" class="no-results" style="display: none;">
+                <div class="no-results-icon">🔍</div>
+                <h3>Aucune annonce trouvée</h3>
+                <p>Aucune propriété ne correspond à vos critères de recherche. Essayez de modifier vos filtres.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page Comment ça marche (page dédiée) -->
+    <section class="how-it-works-page" id="comment-ca-marche-page" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToHomeFromHowItWorks" style="margin-bottom: 20px;">← Retour à l'accueil</button>
+            <div class="section-title">
+                <h2>Comment ça marche</h2>
+                <p>Découvrez comment utiliser ImmoBenin pour trouver ou proposer un bien immobilier</p>
+            </div>
+            
+            <div class="steps">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <h3>Créez votre compte</h3>
+                    <p>Inscrivez-vous gratuitement en quelques minutes. Choisissez entre être bailleur/vendeur ou locataire/acheteur.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <h3>Recherchez ou publiez</h3>
+                    <p>Utilisez nos filtres avancés pour trouver le bien idéal ou publiez votre annonce avec photos et localisation.</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <h3>Contactez et négociez</h3>
+                    <p>Mettez-vous en relation directement avec les intéressés et négociez les termes de la location ou vente.</p>
+                </div>
+            </div>
+
+            <div class="section-title">
+                <h3>Pour les bailleurs/vendeurs</h3>
+            </div>
+            <div class="steps">
+                <div class="step-card">
+                    <div class="feature-icon">📝</div>
+                    <h3>Publiez votre annonce</h3>
+                    <p>Remplissez le formulaire détaillé avec photos, description, prix et localisation précise.</p>
+                </div>
+                <div class="step-card">
+                    <div class="feature-icon">💰</div>
+                    <h3>Choisissez votre plan</h3>
+                    <p>Sélectionnez le plan d'abonnement qui correspond à vos besoins de visibilité.</p>
+                </div>
+                <div class="step-card">
+                    <div class="feature-icon">📞</div>
+                    <h3>Gérez les contacts</h3>
+                    <p>Recevez et gérez les demandes de contact directement depuis votre tableau de bord.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page Plans d'abonnement -->
+    <section class="subscription-plans-page" id="abonnements" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToHomeFromPlans" style="margin-bottom: 20px;">← Retour à l'accueil</button>
+            <div class="section-title">
+                <h2>Plans d'abonnement</h2>
+                <p>Choisissez le plan qui correspond à vos besoins pour maximiser la visibilité de vos annonces</p>
+            </div>
+
+            <div class="plans-grid">
+                <div class="plan-card">
+                    <div class="plan-name">Gratuit</div>
+                    <div class="plan-price">0 FCFA</div>
+                    <div class="plan-period">par mois</div>
+                    <ul class="plan-features">
+                        <li>1 annonce active</li>
+                        <li>Photos basique (4 max)</li>
+                        <li>Localisation sur carte</li>
+                        <li>Contact basique</li>
+                        <li>Support par email</li>
+                    </ul>
+                    <button class="btn btn-outline" style="width: 100%;">Commencer gratuitement</button>
+                </div>
+
+                <div class="plan-card featured">
+                    <div class="plan-name">Premium</div>
+                    <div class="plan-price">15,000 FCFA</div>
+                    <div class="plan-period">par mois</div>
+                    <ul class="plan-features">
+                        <li>5 annonces actives</li>
+                        <li>Photos HD illimitées</li>
+                        <li>Mise en avant des annonces</li>
+                        <li>Statistiques détaillées</li>
+                        <li>Support prioritaire</li>
+                        <li>Badge "Vérifié"</li>
+                    </ul>
+                    <button class="btn btn-primary" style="width: 100%;">Choisir ce plan</button>
+                </div>
+
+                <div class="plan-card">
+                    <div class="plan-name">Business</div>
+                    <div class="plan-price">35,000 FCFA</div>
+                    <div class="plan-period">par mois</div>
+                    <ul class="plan-features">
+                        <li>Annonces illimitées</li>
+                        <li>Photos HD illimitées</li>
+                        <li>Mise en avant permanente</li>
+                        <li>Tableau de bord avancé</li>
+                        <li>Support téléphonique</li>
+                        <li>Profile professionnel</li>
+                        <li>Rapports mensuels</li>
+                    </ul>
+                    <button class="btn btn-outline" style="width: 100%;">Choisir ce plan</button>
+                </div>
+            </div>
+
+            <div class="section-title" style="margin-top: 60px;">
+                <h3>Pourquoi choisir un plan payant ?</h3>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3>Visibilité accrue</h3>
+                    <p>Vos annonces apparaissent en tête des résultats de recherche et sont mises en avant.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>Statistiques détaillées</h3>
+                    <p>Suivez les performances de vos annonces avec des données précises sur les vues et contacts.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⭐</div>
+                    <h3>Confiance accrue</h3>
+                    <p>Le badge "Vérifié" augmente la confiance des potentiels locataires/acheteurs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Page de détail d'une propriété (cachée par défaut) -->
+    <section class="property-detail" id="propertyDetail" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToList" style="margin-bottom: 20px;">← Retour aux annonces</button>
+            <div class="property-detail-container" id="propertyDetailContent">
+                <!-- Le contenu de détail sera chargé dynamiquement ici -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Tableau de bord (caché par défaut) -->
+    <section class="dashboard" id="dashboard" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToHome" style="margin-bottom: 20px;">← Retour à l'accueil</button>
+            <div class="dashboard-grid">
+                <div class="profile-sidebar">
+                    <div class="profile-avatar" id="dashboardAvatar">U</div>
+                    <h2 class="profile-name" id="dashboardName">Utilisateur</h2>
+                    <p class="profile-type" id="dashboardType">Type d'utilisateur</p>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="activePropertiesCount">0</div>
+                            <div class="stat-label">Annonces actives</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalContactsCount">0</div>
+                            <div class="stat-label">Contacts reçus</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="totalViewsCount">0</div>
+                            <div class="stat-label">Vues totales</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="responseRate">0%</div>
+                            <div class="stat-label">Taux de réponse</div>
+                        </div>
+                    </div>
+                    
+                    <div class="affiliate-link">
+                        <h3>Votre lien d'affiliation</h3>
+                        <div class="affiliate-code" id="affiliateCode">immobenin.bj/affiliate/ABC123</div>
+                        <button class="btn btn-outline" style="width: 100%; margin-top: 10px;">Copier le lien</button>
+                    </div>
+                </div>
+                
+                <div class="dashboard-content">
+                    <div class="dashboard-actions">
+                        <button class="btn btn-primary" id="createAdFromDashboard">Créer une annonce</button>
+                        <button class="btn btn-outline" id="manageAdsFromDashboard">Gérer mes annonces</button>
+                    </div>
+                    
+                    <div class="subscription-info">
+                        <div class="subscription-plan" id="subscriptionPlan">Plan Gratuit</div>
+                        <div class="subscription-expiry" id="subscriptionExpiry">Expire le: 31/12/2023</div>
+                        <button class="btn btn-primary" style="margin-top: 10px;">Changer de plan</button>
+                    </div>
+                    
+                    <h3>Vos statistiques</h3>
+                    <p>Tableau de bord en cours de développement...</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mes annonces (caché par défaut) -->
+    <section class="my-properties" id="myProperties" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToHomeFromMyProperties" style="margin-bottom: 20px;">← Retour à l'accueil</button>
+            <div class="section-title">
+                <h2>Gérer mes annonces</h2>
+                <p>Modifiez, supprimez ou suivez les performances de vos propriétés publiées</p>
+            </div>
+            <div class="properties-grid" id="myPropertiesList">
+                <!-- Les annonces de l'utilisateur seront chargées dynamiquement ici -->
+            </div>
+            <div id="noMyPropertiesMessage" class="no-results" style="display: none;">
+                <div class="no-results-icon">🏠</div>
+                <h3>Vous n'avez pas encore publié d'annonces</h3>
+                <p>Commencez par publier votre première annonce pour la voir apparaître ici.</p>
+                <button class="btn btn-primary" id="publishFirstAd" style="margin-top: 20px;">Publier ma première annonce</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Mon profil (caché par défaut) -->
+    <section class="dashboard" id="profilePage" style="display: none;">
+        <div class="container">
+            <button class="btn btn-outline" id="backToHomeFromProfile" style="margin-bottom: 20px;">← Retour à l'accueil</button>
+            <div class="dashboard-grid">
+                <div class="profile-sidebar">
+                    <div class="profile-avatar" id="profileAvatar">U</div>
+                    <h2 class="profile-name" id="profileName">Utilisateur</h2>
+                    <p class="profile-type" id="profileType">Type d'utilisateur</p>
+                </div>
+                
+                <div class="dashboard-content">
+                    <h2>Modifier mon profil</h2>
+                    <form id="profileForm">
+                        <div class="form-group">
+                            <label for="profileUsername" class="required">Nom d'utilisateur</label>
+                            <input type="text" id="profileUsername" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profileEmail" class="required">Email</label>
+                            <input type="email" id="profileEmail" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="profilePhone">Téléphone</label>
+                            <input type="tel" id="profilePhone">
+                        </div>
+                        <div class="form-group">
+                            <label for="profileCommune">Commune de résidence</label>
+                            <select id="profileCommune">
+                                <option value="">Sélectionnez votre commune</option>
+                                <!-- Les communes seront chargées dynamiquement -->
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pied de page -->
+    <footer id="contact">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>ImmoBenin</h3>
+                    <p>La plateforme immobilière de référence au Bénin, connectant bailleurs, vendeurs et locataires.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Liens rapides</h3>
+                    <ul>
+                        <li><a href="#accueil">Accueil</a></li>
+                        <li><a href="#proprietes">Propriétés</a></li>
+                        <li><a href="#comment-ca-marche-page">Comment ça marche</a></li>
+                        <li><a href="#abonnements">Plans d'abonnement</a></li>
+                        <li><a href="#contact">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Villes populaires</h3>
+                    <ul>
+                        <li><a href="#">Cotonou</a></li>
+                        <li><a href="#">Porto-Novo</a></li>
+                        <li><a href="#">Parakou</a></li>
+                        <li><a href="#">Abomey-Calavi</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Contact</h3>
+                    <ul>
+                        <li>📞 +229 XX XX XX XX</li>
+                        <li>✉️ contact@immobenin.bj</li>
+                        <li>📍 Cotonou, Bénin</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 ImmoBenin. Tous droits réservés.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal de connexion -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Connexion</h2>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="loginEmail" class="required">Email ou nom d'utilisateur</label>
+                    <input type="text" id="loginEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword" class="required">Mot de passe</label>
+                    <div class="password-input">
+                        <input type="password" id="loginPassword" required>
+                        <button type="button" class="toggle-password" id="toggleLoginPassword">👁️</button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Se connecter</button>
+            </form>
+            <p style="text-align: center; margin-top: 15px;">Pas encore de compte? <a href="#" id="showRegister">S'inscrire</a></p>
+        </div>
+    </div>
+
+    <!-- Modal d'inscription -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Inscription</h2>
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="registerUsername" class="required">Nom d'utilisateur</label>
+                    <input type="text" id="registerUsername" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerName" class="required">Nom complet</label>
+                    <input type="text" id="registerName" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerEmail" class="required">Email</label>
+                    <input type="email" id="registerEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerPhone" class="required">Téléphone</label>
+                    <input type="tel" id="registerPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="registerCommune" class="required">Commune de résidence</label>
+                    <select id="registerCommune" required>
+                        <option value="">Sélectionnez votre commune</option>
+                        <!-- Les communes seront chargées dynamiquement -->
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="registerType" class="required">Type de compte</label>
+                    <select id="registerType" required>
+                        <option value="">Sélectionnez</option>
+                        <option value="bailleur">Bailleur/Vendeur</option>
+                        <option value="locataire">Locataire/Acheteur</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="registerPassword" class="required">Mot de passe</label>
+                    <div class="password-input">
+                        <input type="password" id="registerPassword" required>
+                        <button type="button" class="toggle-password" id="toggleRegisterPassword">👁️</button>
+                    </div>
+                    <div class="password-requirements">
+                        Le mot de passe doit contenir au moins 8 caractères, incluant une majuscule, une minuscule et un chiffre.
+                    </div>
+                    <div class="password-error" id="passwordError" style="display: none;"></div>
+                </div>
+                <div class="form-group">
+                    <label for="registerConfirmPassword" class="required">Confirmer le mot de passe</label>
+                    <div class="password-input">
+                        <input type="password" id="registerConfirmPassword" required>
+                        <button type="button" class="toggle-password" id="toggleConfirmPassword">👁️</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="acceptTerms" required>
+                        <label for="acceptTerms" class="required">J'accepte les <a href="#" id="showTerms">termes et conditions d'utilisation</a></label>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">S'inscrire</button>
+            </form>
+            <p style="text-align: center; margin-top: 15px;">Déjà un compte? <a href="#" id="showLogin">Se connecter</a></p>
+        </div>
+    </div>
+
+    <!-- Modal de publication d'annonce -->
+    <div class="modal" id="publishModal">
+        <div class="modal-content modal-xlarge">
+            <span class="close-modal">&times;</span>
+            <h2>Publier une annonce</h2>
+            <div id="publishNotConnected" style="text-align: center; padding: 40px 0;">
+                <div class="feature-icon">🔒</div>
+                <h3>Connexion requise</h3>
+                <p>Vous devez être connecté pour publier une annonce.</p>
+                <div style="display: flex; gap: 10px; justify-content: center; margin-top: 20px;">
+                    <button class="btn btn-primary" id="loginFromPublish">Se connecter</button>
+                    <button class="btn btn-outline" id="registerFromPublish">Créer un compte</button>
+                </div>
+            </div>
+            <form id="publishForm" style="display: none;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="publishType" class="required">Type d'offre</label>
+                        <select id="publishType" required>
+                            <option value="">Sélectionnez</option>
+                            <option value="location">Location</option>
+                            <option value="vente">Vente</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="publishPropertyType" class="required">Type de bien</label>
+                        <select id="publishPropertyType" required>
+                            <option value="">Sélectionnez</option>
+                            <option value="maison">Maison</option>
+                            <option value="appartement">Appartement</option>
+                            <option value="appartement-meuble">Appartement meublé</option>
+                            <option value="chambre">Chambre</option>
+                            <option value="boutique">Boutique</option>
+                            <option value="bureau">Bureau</option>
+                            <option value="magasin">Magasin</option>
+                            <option value="immeuble">Immeuble</option>
+                            <option value="parcelle">Parcelle</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="publishTitle" class="required">Titre de l'annonce</label>
+                    <input type="text" id="publishTitle" placeholder="Ex: Belle villa moderne à Cotonou" required>
+                </div>
+                <div class="form-group">
+                    <label for="publishPrice" class="required">Prix</label>
+                    <input type="text" id="publishPrice" placeholder="Ex: 120,000 FCFA/mois ou 25,000,000 FCFA" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="publishCommune" class="required">Commune</label>
+                        <select id="publishCommune" required>
+                            <option value="">Sélectionnez une commune</option>
+                            <!-- Les communes seront chargées dynamiquement -->
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="publishLocation" class="required">Quartier/Adresse</label>
+                        <input type="text" id="publishLocation" placeholder="Ex: Akpakpa, Cotonou" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="publishBedrooms">Nombre de chambres</label>
+                        <input type="number" id="publishBedrooms" min="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="publishBathrooms">Nombre de salles de bain</label>
+                        <input type="number" id="publishBathrooms" min="0">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="publishAreaValue" class="required">Superficie</label>
+                        <input type="number" id="publishAreaValue" placeholder="Ex: 120" required step="0.01">
+                    </div>
+                    <div class="form-group">
+                        <label for="publishAreaUnit" class="required">Unité</label>
+                        <select id="publishAreaUnit" required>
+                            <option value="">Sélectionnez</option>
+                            <option value="m²">m²</option>
+                            <option value="ha">hectare</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="publishDescription" class="required">Description</label>
+                    <textarea id="publishDescription" placeholder="Décrivez votre bien en détail..." required></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">Caractéristiques</label>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; margin-top: 10px;">
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="featureClimatisation" name="features" value="Climatisation">
+                            <label for="featureClimatisation">Climatisation</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="featureInternet" name="features" value="Internet">
+                            <label for="featureInternet">Internet</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="featureCuisineEquipee" name="features" value="Cuisine équipée">
+                            <label for="featureCuisineEquipee">Cuisine équipée</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="featureParking" name="features" value="Parking">
+                            <label for="featureParking">Parking</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="featurePiscine" name="features" value="Piscine">
+                            <label for="featurePiscine">Piscine</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="featureJardin" name="features" value="Jardin">
+                            <label for="featureJardin">Jardin</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="featureBalcon" name="features" value="Balcon">
+                            <label for="featureBalcon">Balcon</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="featureAscenseur" name="features" value="Ascenseur">
+                            <label for="featureAscenseur">Ascenseur</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="featureGarage" name="features" value="Garage">
+                            <label for="featureGarage">Garage</label>
+                        </div>
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="featureMeuble" name="features" value="Meublé">
+                            <label for="featureMeuble">Meublé</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">Photos de la propriété (max 4)</label>
+                    <div class="file-upload" id="photoUpload">
+                        <div class="upload-icon">📷</div>
+                        <p>Cliquez pour sélectionner des photos ou glissez-déposez</p>
+                        <input type="file" id="propertyPhotos" accept="image/*" multiple>
+                    </div>
+                    <div class="image-preview" id="imagePreview"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="required">Localisation sur la carte</label>
+                    <div class="map-container">
+                        <div id="location-map"></div>
+                    </div>
+                    <div class="form-row" style="margin-top: 10px;">
+                        <div class="form-group">
+                            <label for="publishLatitude">Latitude</label>
+                            <input type="number" id="publishLatitude" step="any" placeholder="Ex: 6.3725" value="6.3725">
+                        </div>
+                        <div class="form-group">
+                            <label for="publishLongitude">Longitude</label>
+                            <input type="number" id="publishLongitude" step="any" placeholder="Ex: 2.3581" value="2.3581">
+                        </div>
+                    </div>
+                    <p style="margin-top: 10px; font-size: 0.9rem; color: #666;">
+                        Cliquez sur la carte pour positionner votre propriété ou entrez manuellement les coordonnées GPS.
+                    </p>
+                </div>
+                
+                <button type="submit" class="btn btn-success" style="width: 100%;">Publier l'annonce</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal de confirmation de suppression -->
+    <div class="modal" id="deleteConfirmationModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Confirmer la suppression</h2>
+            <p>Êtes-vous sûr de vouloir supprimer cette annonce ? Cette action est irréversible.</p>
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button class="btn btn-outline" id="cancelDelete" style="flex: 1;">Annuler</button>
+                <button class="btn btn-danger" id="confirmDelete" style="flex: 1;">Supprimer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal des termes et conditions -->
+    <div class="modal" id="termsModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Termes et Conditions d'Utilisation</h2>
+            <div style="max-height: 400px; overflow-y: auto; margin-bottom: 20px;">
+                <h3>1. Acceptation des conditions</h3>
+                <p>En utilisant ImmoBenin, vous acceptez ces termes et conditions dans leur intégralité.</p>
+                
+                <h3>2. Compte utilisateur</h3>
+                <p>Vous êtes responsable de la confidentialité de votre compte et de votre mot de passe.</p>
+                
+                <h3>3. Publications d'annonces</h3>
+                <p>Les annonces doivent être exactes et conformes à la législation béninoise.</p>
+                
+                <h3>4. Responsabilités</h3>
+                <p>ImmoBenin n'est pas responsable des transactions entre utilisateurs.</p>
+                
+                <h3>5. Données personnelles</h3>
+                <p>Vos données sont protégées conformément à notre politique de confidentialité.</p>
+            </div>
+            <button class="btn btn-primary" id="acceptTermsBtn" style="width: 100%;">J'accepte les conditions</button>
+        </div>
+    </div>
+
+    <!-- Modal de confirmation d'email -->
+    <div class="modal" id="emailConfirmationModal">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div style="text-align: center; padding: 20px 0;">
+                <div class="feature-icon" style="font-size: 4rem;">📧</div>
+                <h2>Confirmation requise</h2>
+                <p>Un lien de confirmation a été envoyé à votre adresse email.</p>
+                <p>Veuillez vérifier votre boîte de réception et cliquer sur le lien pour activer votre compte.</p>
+                <button class="btn btn-primary" id="closeEmailModal" style="width: 100%; margin-top: 20px;">Compris</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Liste des 77 communes du Bénin
+        const communesBenin = [
+            // Département de l'Atlantique
+            "Abomey-Calavi", "Allada", "Kpomassè", "Ouidah", "Sô-Ava", "Toffo", "Tori-Bossito", "Zè",
+            // Département du Borgou
+            "Bembèrèkè", "Kalalé", "N'Dali", "Nikki", "Parakou", "Pèrèrè", "Sinendé", "Tchaourou",
+            // Département des Collines
+            "Bantè", "Dassa-Zoumè", "Glazoué", "Ouèssè", "Savalou", "Savè",
+            // Département du Couffo
+            "Aplahoué", "Djakotomey", "Dogbo", "Klouékanmè", "Lalo", "Toviklin",
+            // Département de la Donga
+            "Bassila", "Copargo", "Djougou", "Ouaké",
+            // Département du Littoral
+            "Cotonou",
+            // Département du Mono
+            "Athiemè", "Bopa", "Comè", "Grand-Popo", "Houéyogbé", "Lokossa",
+            // Département de l'Ouémé
+            "Adjarra", "Adjohoun", "Aguégués", "Akpro-Missérété", "Avrankou", "Bonou", "Dangbo", "Porto-Novo", "Sèmè-Kpodji",
+            // Département du Plateau
+            "Ifangni", "Adja-Ouèrè", "Kétou", "Pobè", "Sakété",
+            // Département du Zou
+            "Abomey", "Agbangnizoun", "Bohicon", "Covè", "Djidja", "Ouinhi", "Zagnanado", "Za-Kpota", "Zogbodomey"
+        ];
+
+        // Données d'exemple pour les propriétés (10 annonces)
+        const sampleProperties = [
+            {
+                id: 1,
+                title: "Appartement moderne à Cotonou",
+                price: "120,000 FCFA/mois",
+                location: "Cotonou, Akpakpa",
+                commune: "Cotonou",
+                type: "Appartement",
+                offerType: "location",
+                bedrooms: 3,
+                bathrooms: 2,
+                area: "120 m²",
+                description: "Bel appartement moderne situé dans un quartier calme de Cotonou. Proche des commodités et des transports. Appartement entièrement climatisé avec balcon offrant une belle vue.",
+                images: [
+                    "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1556909114-4d0d853e5e25?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1560185127-6ed189bf02f4?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80"
+                ],
+                features: ["Climatisation", "Internet", "Cuisine équipée", "Parking sécurisé"],
+                latitude: 6.3725,
+                longitude: 2.3581,
+                publisher: "Jean Dossou",
+                userId: "user1"
+            },
+            {
+                id: 2,
+                title: "Villa spacieuse à Godomey",
+                price: "350,000 FCFA/mois",
+                location: "Abomey-Calavi, Godomey",
+                commune: "Abomey-Calavi",
+                type: "maison",
+                offerType: "location",
+                bedrooms: 4,
+                bathrooms: 3,
+                area: "200 m²",
+                description: "Magnifique villa de 4 chambres avec jardin et garage. Quartier résidentiel calme et sécurisé. Idéal pour famille.",
+                images: [
+                    "https://images.unsplash.com/photo-1568605114967-8130f3a36994?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80",
+                    "https://images.unsplash.com/photo-1580587771525-78b9dba3b914?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80"
+                ],
+                features: ["Jardin", "Garage", "Climatisation", "Cuisine équipée"],
+                latitude: 6.4025,
+                longitude: 2.3522,
+                publisher: "Marie Adé",
+                userId: "user2"
+            },
+            {
+                id: 3,
+                title: "Terrain constructible 500m²",
+                price: "25,000,000 FCFA",
+                location: "Porto-Novo, Ouando",
+                commune: "Porto-Novo",
+                type: "parcelle",
+                offerType: "vente",
+                area: "500 m²",
+                description: "Terrain plat et viabilisé, idéal pour construction villa. Titre foncier disponible. Proche de la route goudronnée.",
+                images: [
+                    "https://images.unsplash.com/photo-1500382017468-9049fed747ef?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80"
+                ],
+                features: ["Titre foncier", "Viabilisé"],
+                latitude: 6.4969,
+                longitude: 2.6289,
+                publisher: "Koffi Gbèdo",
+                userId: "user3"
+            },
+            {
+                id: 4,
+                title: "Studio meublé étudiant",
+                price: "45,000 FCFA/mois",
+                location: "Cotonou, Haie Vive",
+                commune: "Cotonou",
+                type: "appartement-meuble",
+                offerType: "location",
+                bedrooms: 1,
+                bathrooms: 1,
+                area: "35 m²",
+                description: "Studio entièrement meublé et climatisé, proche de l'Université. Idéal pour étudiant. Cuisine équipée.",
+                images: [
+                    "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80"
+                ],
+                features: ["Meublé", "Climatisation", "Cuisine équipée"],
+                latitude: 6.3654,
+                longitude: 2.4183,
+                publisher: "Chantal Zinsou",
+                userId: "user4"
+            },
+            {
+                id: 5,
+                title: "Boutique commerciale 60m²",
+                price: "85,000 FCFA/mois",
+                location: "Cotonou, Dantokpa",
+                commune: "Cotonou",
+                type: "boutique",
+                offerType: "location",
+                area: "60 m²",
+                description: "Boutique idéalement située dans le marché Dantokpa. Forte affluence. Idéale pour commerce divers.",
+                images: [
+                    "https://images.unsplash.com/photo-1560518883-ce09059eeffa?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80"
+                ],
+                features: ["Local commercial", "Emplacement stratégique"],
+                latitude: 6.3662,
+                longitude: 2.4413,
+                publisher: "David Hounkpatin",
+                userId: "user5"
+            },
+            {
+                id: 6,
+                title: "Appartement F3 standing",
+                price: "180,000 FCFA/mois",
+                location: "Cotonou, Cadjehoun",
+                commune: "Cotonou",
+                type: "appartement",
+                offerType: "location",
+                bedrooms: 3,
+                bathrooms: 2,
+                area: "95 m²",
+                description: "Bel appartement F3 dans résidence sécurisée avec ascenseur. Cuisine équipée, deux chambres avec dressing.",
+                images: [
+                    "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80"
+                ],
+                features: ["Ascenseur", "Climatisation", "Cuisine équipée", "Sécurisé"],
+                latitude: 6.3599,
+                longitude: 2.3858,
+                publisher: "Sophie Lawson",
+                userId: "user6"
+            },
+            {
+                id: 7,
+                title: "Maison familiale 5 pièces",
+                price: "220,000 FCFA/mois",
+                location: "Parakou, Titirou",
+                commune: "Parakou",
+                type: "maison",
+                offerType: "location",
+                bedrooms: 5,
+                bathrooms: 3,
+                area: "180 m²",
+                description: "Spacieuse maison familiale de 5 pièces avec grand jardin. Idéale pour famille nombreuse. Quartier calme.",
+                images: [
+                    "https://images.unsplash.com/photo-1570129477492-45c003edd2be?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80"
+                ],
+                features: ["Jardin", "Garage", "5 chambres", "Quartier calme"],
+                latitude: 9.3372,
+                longitude: 2.6303,
+                publisher: "Aliou Bello",
+                userId: "user7"
+            },
+            {
+                id: 8,
+                title: "Chambre individuelle meublée",
+                price: "25,000 FCFA/mois",
+                location: "Porto-Novo, Ouando",
+                commune: "Porto-Novo",
+                type: "chambre",
+                offerType: "location",
+                area: "15 m²",
+                description: "Chambre individuelle dans maison familiale. Accès cuisine et salle de bain partagés. Idéale pour étudiant.",
+                images: [
+                    "https://images.unsplash.com/photo-1586023492125-27b2c045efd7?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80"
+                ],
+                features: ["Meublé", "Cuisine partagée", "Salle de bain partagée"],
+                latitude: 6.4969,
+                longitude: 2.6289,
+                publisher: "Fabrice Kpossou",
+                userId: "user8"
+            },
+            {
+                id: 9,
+                title: "Local commercial 80m²",
+                price: "120,000 FCFA/mois",
+                location: "Cotonou, Ganhi",
+                commune: "Cotonou",
+                type: "magasin",
+                offerType: "location",
+                area: "80 m²",
+                description: "Local commercial spacieux, vitrine sur rue. Idéal pour boutique, agence ou restaurant. Haute visibilité.",
+                images: [
+                    "https://images.unsplash.com/photo-1497366754035-f200968a6e72?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80"
+                ],
+                features: ["Local commercial", "Vitrine", "Emplacement stratégique"],
+                latitude: 6.3561,
+                longitude: 2.4225,
+                publisher: "Martine Dossou",
+                userId: "user9"
+            },
+            {
+                id: 10,
+                title: "Villa de standing avec piscine",
+                price: "650,000 FCFA/mois",
+                location: "Cotonou, Fidjrossè",
+                commune: "Cotonou",
+                type: "maison",
+                offerType: "location",
+                bedrooms: 5,
+                bathrooms: 4,
+                area: "350 m²",
+                description: "Superbe villa de standing avec piscine, jardin paysager et garage double. Matériaux de haute qualité.",
+                images: [
+                    "https://images.unsplash.com/photo-1613490493576-7fde63acd811?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=800&q=80"
+                ],
+                features: ["Piscine", "Jardin", "Garage double", "Climatisation", "Standing"],
+                latitude: 6.3700,
+                longitude: 2.4380,
+                publisher: "Jean-Paul Agbessi",
+                userId: "user10"
+            }
+        ];
+
+        // État de l'application
+        let currentUser = null;
+        let propertyIdCounter = 11;
+        let selectedImages = [];
+        let locationMarker = null;
+        let locationMap = null;
+        let propertyToDelete = null;
+
+        // Charger les propriétés sur la page
+        document.addEventListener('DOMContentLoaded', function() {
+            const propertiesList = document.getElementById('propertiesList');
+            const myPropertiesList = document.getElementById('myPropertiesList');
+            const propertyDetailSection = document.getElementById('propertyDetail');
+            const propertyDetailContent = document.getElementById('propertyDetailContent');
+            const backToListBtn = document.getElementById('backToList');
+            const backToHomeBtn = document.getElementById('backToHome');
+            const backToHomeFromMyProperties = document.getElementById('backToHomeFromMyProperties');
+            const backToHomeFromHowItWorks = document.getElementById('backToHomeFromHowItWorks');
+            const backToHomeFromPlans = document.getElementById('backToHomeFromPlans');
+            const backToHomeFromProfile = document.getElementById('backToHomeFromProfile');
+            const communeSelect = document.getElementById('commune');
+            const publishCommuneSelect = document.getElementById('publishCommune');
+            const registerCommuneSelect = document.getElementById('registerCommune');
+            const profileCommuneSelect = document.getElementById('profileCommune');
+            const searchButton = document.getElementById('searchButton');
+            const searchInput = document.getElementById('searchInput');
+            const authBtn = document.getElementById('authBtn');
+            const authDropdown = document.getElementById('authDropdown');
+            const createAdFromDashboard = document.getElementById('createAdFromDashboard');
+            const manageAdsFromDashboard = document.getElementById('manageAdsFromDashboard');
+            const profileBtn = document.getElementById('profileBtn');
+            
+            // Menu déroulant Connexion
+            authBtn.addEventListener('click', function() {
+                authDropdown.classList.toggle('show');
+            });
+
+            // Fermer le menu déroulant si on clique ailleurs
+            document.addEventListener('click', function(e) {
+                if (!e.target.matches('#authBtn')) {
+                    authDropdown.classList.remove('show');
+                }
+            });
+
+            // Boutons du tableau de bord
+            createAdFromDashboard.addEventListener('click', function() {
+                document.getElementById('dashboard').style.display = 'none';
+                document.getElementById('publishModal').style.display = 'flex';
+                if (currentUser) {
+                    document.getElementById('publishNotConnected').style.display = 'none';
+                    document.getElementById('publishForm').style.display = 'block';
+                    setTimeout(() => {
+                        initLocationMap();
+                    }, 100);
+                }
+            });
+
+            manageAdsFromDashboard.addEventListener('click', function() {
+                document.getElementById('dashboard').style.display = 'none';
+                document.getElementById('myProperties').style.display = 'block';
+                displayMyProperties();
+            });
+
+            profileBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.getElementById('userDropdown').classList.remove('show');
+                document.getElementById('accueil').style.display = 'none';
+                document.getElementById('proprietes').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'none';
+                document.getElementById('profilePage').style.display = 'block';
+                loadProfileData();
+            });
+            
+            // Charger les communes dans les selects
+            communesBenin.sort().forEach(commune => {
+                const option = document.createElement('option');
+                option.value = commune;
+                option.textContent = commune;
+                communeSelect.appendChild(option);
+
+                const publishOption = document.createElement('option');
+                publishOption.value = commune;
+                publishOption.textContent = commune;
+                publishCommuneSelect.appendChild(publishOption);
+
+                const registerOption = document.createElement('option');
+                registerOption.value = commune;
+                registerOption.textContent = commune;
+                registerCommuneSelect.appendChild(registerOption);
+
+                const profileOption = document.createElement('option');
+                profileOption.value = commune;
+                profileOption.textContent = commune;
+                profileCommuneSelect.appendChild(profileOption);
+            });
+            
+            // Afficher les propriétés dans la liste
+            function displayProperties(filteredProperties = null) {
+                const propertiesToDisplay = filteredProperties || sampleProperties;
+                propertiesList.innerHTML = '';
+                
+                if (propertiesToDisplay.length === 0) {
+                    document.getElementById('noResultsMessage').style.display = 'block';
+                    return;
+                } else {
+                    document.getElementById('noResultsMessage').style.display = 'none';
+                }
+                
+                propertiesToDisplay.forEach(property => {
+                    const propertyCard = document.createElement('div');
+                    propertyCard.className = 'property-card';
+                    propertyCard.innerHTML = `
+                        <div class="property-image" style="background-image: url('${property.images[0]}')">
+                            <div class="property-badge ${property.offerType === 'location' ? 'badge-location' : 'badge-vente'}">
+                                ${property.offerType === 'location' ? 'Location' : 'Vente'}
+                            </div>
+                        </div>
+                        <div class="property-info">
+                            <div class="property-price">${property.price}</div>
+                            <h3 class="property-title">${property.title}</h3>
+                            <div class="property-location">
+                                <i>📍</i> ${property.location}
+                            </div>
+                            <div class="property-features">
+                                ${property.bedrooms ? `<span>${property.bedrooms} chambres</span>` : ''}
+                                ${property.bathrooms ? `<span>${property.bathrooms} sdb</span>` : ''}
+                                <span>${property.area}</span>
+                            </div>
+                            <button class="btn btn-outline view-detail-btn" data-id="${property.id}" style="width: 100%;">Voir détails</button>
+                        </div>
+                    `;
+                    propertiesList.appendChild(propertyCard);
+                });
+
+                // Ajouter les écouteurs d'événements pour les boutons "Voir détails"
+                document.querySelectorAll('.view-detail-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const propertyId = parseInt(this.getAttribute('data-id'));
+                        showPropertyDetail(propertyId);
+                    });
+                });
+            }
+
+            // Afficher les annonces de l'utilisateur
+            function displayMyProperties() {
+                myPropertiesList.innerHTML = '';
+                const userProperties = sampleProperties.filter(p => p.userId === currentUser.id);
+                
+                if (userProperties.length === 0) {
+                    document.getElementById('noMyPropertiesMessage').style.display = 'block';
+                    return;
+                } else {
+                    document.getElementById('noMyPropertiesMessage').style.display = 'none';
+                }
+                
+                userProperties.forEach(property => {
+                    const propertyCard = document.createElement('div');
+                    propertyCard.className = 'property-card';
+                    propertyCard.innerHTML = `
+                        <div class="property-image" style="background-image: url('${property.images[0]}')">
+                            <div class="property-badge ${property.offerType === 'location' ? 'badge-location' : 'badge-vente'}">
+                                ${property.offerType === 'location' ? 'Location' : 'Vente'}
+                            </div>
+                            <div class="property-actions">
+                                <button class="btn btn-danger btn-sm delete-property" data-id="${property.id}" title="Supprimer cette annonce">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="property-info">
+                            <div class="property-price">${property.price}</div>
+                            <h3 class="property-title">${property.title}</h3>
+                            <div class="property-location">
+                                <i>📍</i> ${property.location}
+                            </div>
+                            <div class="property-features">
+                                ${property.bedrooms ? `<span>${property.bedrooms} chambres</span>` : ''}
+                                ${property.bathrooms ? `<span>${property.bathrooms} sdb</span>` : ''}
+                                <span>${property.area}</span>
+                            </div>
+                            <button class="btn btn-outline view-detail-btn" data-id="${property.id}" style="width: 100%;">Voir détails</button>
+                        </div>
+                    `;
+                    myPropertiesList.appendChild(propertyCard);
+                });
+
+                // Ajouter les écouteurs d'événements pour les boutons "Voir détails"
+                document.querySelectorAll('.view-detail-btn').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const propertyId = parseInt(this.getAttribute('data-id'));
+                        showPropertyDetail(propertyId);
+                    });
+                });
+
+                // Ajouter les écouteurs d'événements pour les boutons de suppression
+                document.querySelectorAll('.delete-property').forEach(button => {
+                    button.addEventListener('click', function() {
+                        const propertyId = parseInt(this.getAttribute('data-id'));
+                        confirmDeleteProperty(propertyId);
+                    });
+                });
+            }
+
+            // Afficher les détails d'une propriété
+            function showPropertyDetail(propertyId) {
+                const property = sampleProperties.find(p => p.id === propertyId);
+                if (!property) return;
+
+                // Masquer la liste et afficher les détails
+                document.querySelector('.properties').style.display = 'none';
+                document.querySelector('.features').style.display = 'none';
+                document.getElementById('myProperties').style.display = 'none';
+                document.getElementById('comment-ca-marche-page').style.display = 'none';
+                document.getElementById('abonnements').style.display = 'none';
+                propertyDetailSection.style.display = 'block';
+
+                // Générer le contenu des détails
+                propertyDetailContent.innerHTML = `
+                    <div class="property-gallery">
+                        <div class="main-image" style="background-image: url('${property.images[0]}')"></div>
+                        ${property.images.slice(1).map((img, index) => 
+                            `<div class="thumbnail" style="background-image: url('${img}')"></div>`
+                        ).join('')}
+                    </div>
+                    <div class="property-info-detail">
+                        <div class="property-header">
+                            <h2>${property.title}</h2>
+                            <span class="property-type">${property.type}</span>
+                        </div>
+                        <div class="property-price">${property.price}</div>
+                        <div class="property-location">
+                            <i>📍</i> ${property.location}
+                        </div>
+                        
+                        <div class="property-description">
+                            <h3>Description</h3>
+                            <p>${property.description}</p>
+                        </div>
+                        
+                        <div class="property-features-detail">
+                            ${property.bedrooms ? `
+                                <div class="feature-item">
+                                    <div class="feature-icon">🛏️</div>
+                                    <div>${property.bedrooms} chambre(s)</div>
+                                </div>
+                            ` : ''}
+                            ${property.bathrooms ? `
+                                <div class="feature-item">
+                                    <div class="feature-icon">🚿</div>
+                                    <div>${property.bathrooms} salle(s) de bain</div>
+                                </div>
+                            ` : ''}
+                            <div class="feature-item">
+                                <div class="feature-icon">📐</div>
+                                <div>${property.area}</div>
+                            </div>
+                            ${property.features.map(feature => `
+                                <div class="feature-item">
+                                    <div class="feature-icon">✅</div>
+                                    <div>${feature}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="map-container">
+                            <div id="property-map"></div>
+                        </div>
+                        
+                        <div class="contact-bailleur">
+                            <h3>Contacter le ${property.offerType === 'location' ? 'bailleur' : 'vendeur'}</h3>
+                            <div class="contact-info">
+                                <div class="contact-avatar">${property.publisher ? property.publisher.charAt(0) : 'A'}</div>
+                                <div>
+                                    <h4>${property.publisher || 'Anonyme'}</h4>
+                                    <p>📞 +229 XX XX XX XX</p>
+                                </div>
+                            </div>
+                            <button class="btn btn-success" style="width: 100%;">Envoyer un message</button>
+                        </div>
+                    </div>
+                `;
+
+                // Initialiser la carte Leaflet
+                initMap(property.latitude, property.longitude, property.title);
+
+                // Gérer le changement d'image principale au clic sur les miniatures
+                const mainImage = propertyDetailContent.querySelector('.main-image');
+                const thumbnails = propertyDetailContent.querySelectorAll('.thumbnail');
+                
+                thumbnails.forEach(thumb => {
+                    thumb.addEventListener('click', function() {
+                        mainImage.style.backgroundImage = this.style.backgroundImage;
+                    });
+                });
+            }
+
+            // Initialiser Leaflet Map
+            function initMap(lat, lng, title) {
+                // Attendre un peu pour s'assurer que le conteneur est rendu
+                setTimeout(() => {
+                    const map = L.map('property-map').setView([lat, lng], 15);
+                    
+                    // Ajouter la couche de tuiles OpenStreetMap
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '© OpenStreetMap contributors'
+                    }).addTo(map);
+                    
+                    // Ajouter un marqueur
+                    L.marker([lat, lng])
+                        .addTo(map)
+                        .bindPopup(title)
+                        .openPopup();
+                }, 100);
+            }
+
+            // Initialiser la carte de localisation pour la publication
+            function initLocationMap() {
+                if (locationMap) {
+                    locationMap.remove();
+                }
+                
+                locationMap = L.map('location-map').setView([6.3725, 2.3581], 10);
+                
+                // Ajouter la couche de tuiles OpenStreetMap
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    attribution: '© OpenStreetMap contributors'
+                }).addTo(locationMap);
+                
+                // Ajouter un marqueur initial
+                locationMarker = L.marker([6.3725, 2.3581])
+                    .addTo(locationMap)
+                    .bindPopup('Position de votre propriété')
+                    .openPopup();
+                
+                // Gérer les clics sur la carte
+                locationMap.on('click', function(e) {
+                    const coords = e.latlng;
+                    
+                    // Mettre à jour ou créer le marqueur
+                    if (locationMarker) {
+                        locationMarker.setLatLng(coords);
+                    } else {
+                        locationMarker = L.marker(coords)
+                            .addTo(locationMap)
+                            .bindPopup('Position de votre propriété')
+                            .openPopup();
+                    }
+                    
+                    // Mettre à jour les coordonnées affichées
+                    document.getElementById('publishLatitude').value = coords.lat.toFixed(6);
+                    document.getElementById('publishLongitude').value = coords.lng.toFixed(6);
+                });
+
+                // Mettre à jour le marqueur quand les coordonnées changent manuellement
+                document.getElementById('publishLatitude').addEventListener('change', updateMarkerFromCoords);
+                document.getElementById('publishLongitude').addEventListener('change', updateMarkerFromCoords);
+            }
+
+            function updateMarkerFromCoords() {
+                const lat = parseFloat(document.getElementById('publishLatitude').value);
+                const lng = parseFloat(document.getElementById('publishLongitude').value);
+                
+                if (!isNaN(lat) && !isNaN(lng)) {
+                    const coords = L.latLng(lat, lng);
+                    
+                    if (locationMarker) {
+                        locationMarker.setLatLng(coords);
+                        locationMap.setView(coords, 15);
+                    } else {
+                        locationMarker = L.marker(coords)
+                            .addTo(locationMap)
+                            .bindPopup('Position de votre propriété')
+                            .openPopup();
+                    }
+                }
+            }
+
+            // Gestion des images téléchargées
+            function handleImageUpload(files) {
+                const imagePreview = document.getElementById('imagePreview');
+                imagePreview.innerHTML = '';
+                
+                selectedImages = [];
+                
+                // Limiter à 4 images
+                const filesToProcess = Array.from(files).slice(0, 4);
+                
+                filesToProcess.forEach((file, index) => {
+                    if (file.type.startsWith('image/')) {
+                        const reader = new FileReader();
+                        
+                        reader.onload = function(e) {
+                            selectedImages.push(e.target.result);
+                            
+                            const previewItem = document.createElement('div');
+                            previewItem.className = 'preview-item';
+                            previewItem.innerHTML = `
+                                <img src="${e.target.result}" alt="Preview ${index + 1}">
+                                <button type="button" class="remove-image" data-index="${index}">×</button>
+                            `;
+                            imagePreview.appendChild(previewItem);
+                            
+                            // Ajouter l'événement de suppression
+                            previewItem.querySelector('.remove-image').addEventListener('click', function() {
+                                const removeIndex = parseInt(this.getAttribute('data-index'));
+                                selectedImages.splice(removeIndex, 1);
+                                updateImagePreview();
+                            });
+                        };
+                        
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+            
+            function updateImagePreview() {
+                const imagePreview = document.getElementById('imagePreview');
+                imagePreview.innerHTML = '';
+                
+                selectedImages.forEach((image, index) => {
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'preview-item';
+                    previewItem.innerHTML = `
+                        <img src="${image}" alt="Preview ${index + 1}">
+                        <button type="button" class="remove-image" data-index="${index}">×</button>
+                    `;
+                    imagePreview.appendChild(previewItem);
+                    
+                    // Ajouter l'événement de suppression
+                    previewItem.querySelector('.remove-image').addEventListener('click', function() {
+                        const removeIndex = parseInt(this.getAttribute('data-index'));
+                        selectedImages.splice(removeIndex, 1);
+                        updateImagePreview();
+                    });
+                });
+            }
+
+            // Filtrer les propriétés
+            function filterProperties() {
+                const searchText = searchInput.value.toLowerCase();
+                const commune = document.getElementById('commune').value;
+                const typeBien = document.getElementById('typeBien').value;
+                const typeOffre = document.getElementById('typeOffre').value;
+                const budgetMax = document.getElementById('budgetMax').value;
+                
+                const filteredProperties = sampleProperties.filter(property => {
+                    const matchesSearch = !searchText || 
+                        property.title.toLowerCase().includes(searchText) ||
+                        property.location.toLowerCase().includes(searchText) ||
+                        property.commune.toLowerCase().includes(searchText);
+                    
+                    const matchesCommune = !commune || property.commune === commune;
+                    const matchesTypeBien = !typeBien || property.type === typeBien;
+                    const matchesTypeOffre = !typeOffre || property.offerType === typeOffre;
+                    
+                    // Filtrer par budget
+                    let matchesBudget = true;
+                    if (budgetMax) {
+                        const priceValue = parseFloat(property.price.replace(/[^0-9.]/g, ''));
+                        if (!isNaN(priceValue)) {
+                            matchesBudget = priceValue <= parseFloat(budgetMax);
+                        }
+                    }
+                    
+                    return matchesSearch && matchesCommune && matchesTypeBien && matchesTypeOffre && matchesBudget;
+                });
+                
+                displayProperties(filteredProperties);
+            }
+
+            // Confirmer la suppression d'une propriété
+            function confirmDeleteProperty(propertyId) {
+                propertyToDelete = propertyId;
+                document.getElementById('deleteConfirmationModal').style.display = 'flex';
+            }
+
+            // Supprimer une propriété
+            function deleteProperty(propertyId) {
+                const index = sampleProperties.findIndex(p => p.id === propertyId);
+                if (index !== -1) {
+                    sampleProperties.splice(index, 1);
+                    
+                    // Réafficher les listes
+                    displayProperties();
+                    if (document.getElementById('myProperties').style.display !== 'none') {
+                        displayMyProperties();
+                    }
+                    
+                    alert('Annonce supprimée avec succès!');
+                }
+            }
+
+            // Afficher la page d'accueil
+            function showHomePage() {
+                document.querySelector('.hero').style.display = 'block';
+                document.querySelector('.features').style.display = 'block';
+                document.querySelector('.properties').style.display = 'block';
+                document.getElementById('propertyDetail').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'none';
+                document.getElementById('myProperties').style.display = 'none';
+                document.getElementById('comment-ca-marche-page').style.display = 'none';
+                document.getElementById('abonnements').style.display = 'none';
+                document.getElementById('profilePage').style.display = 'none';
+            }
+
+            // Retour à la liste des propriétés
+            backToListBtn.addEventListener('click', function() {
+                showHomePage();
+            });
+
+            // Retour à l'accueil depuis différentes pages
+            backToHomeBtn.addEventListener('click', showHomePage);
+            backToHomeFromMyProperties.addEventListener('click', showHomePage);
+            backToHomeFromHowItWorks.addEventListener('click', showHomePage);
+            backToHomeFromPlans.addEventListener('click', showHomePage);
+            backToHomeFromProfile.addEventListener('click', showHomePage);
+
+            // Recherche
+            searchButton.addEventListener('click', filterProperties);
+            searchInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    filterProperties();
+                }
+            });
+            document.getElementById('commune').addEventListener('change', filterProperties);
+            document.getElementById('typeBien').addEventListener('change', filterProperties);
+            document.getElementById('typeOffre').addEventListener('change', filterProperties);
+            document.getElementById('budgetMax').addEventListener('change', filterProperties);
+
+            // Navigation dans le header
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    if (this.getAttribute('href') === '#comment-ca-marche-page') {
+                        e.preventDefault();
+                        showHomePage();
+                        document.getElementById('comment-ca-marche-page').style.display = 'block';
+                        document.querySelector('.hero').style.display = 'none';
+                        document.querySelector('.features').style.display = 'none';
+                        document.querySelector('.properties').style.display = 'none';
+                    } else if (this.getAttribute('href') === '#abonnements') {
+                        e.preventDefault();
+                        showHomePage();
+                        document.getElementById('abonnements').style.display = 'block';
+                        document.querySelector('.hero').style.display = 'none';
+                        document.querySelector('.features').style.display = 'none';
+                        document.querySelector('.properties').style.display = 'none';
+                    }
+                });
+            });
+
+            // Initialiser l'affichage des propriétés
+            displayProperties();
+
+            // Gestion des modales
+            const loginBtn = document.getElementById('loginBtn');
+            const registerBtn = document.getElementById('registerBtn');
+            const publishBtn = document.getElementById('publishBtn');
+            const dashboardBtn = document.getElementById('dashboardBtn');
+            const myPropertiesBtn = document.getElementById('myPropertiesBtn');
+            const subscriptionPlansBtn = document.getElementById('subscriptionPlansBtn');
+            const logoutBtn = document.getElementById('logoutBtn');
+            const userAvatar = document.getElementById('userAvatar');
+            const userDropdown = document.getElementById('userDropdown');
+            const userMenu = document.getElementById('userMenu');
+            const loginModal = document.getElementById('loginModal');
+            const registerModal = document.getElementById('registerModal');
+            const publishModal = document.getElementById('publishModal');
+            const deleteConfirmationModal = document.getElementById('deleteConfirmationModal');
+            const termsModal = document.getElementById('termsModal');
+            const emailConfirmationModal = document.getElementById('emailConfirmationModal');
+            const closeButtons = document.querySelectorAll('.close-modal');
+            const showRegister = document.getElementById('showRegister');
+            const showLogin = document.getElementById('showLogin');
+            const showTerms = document.getElementById('showTerms');
+            const acceptTermsBtn = document.getElementById('acceptTermsBtn');
+            const closeEmailModal = document.getElementById('closeEmailModal');
+            const loginFromPublish = document.getElementById('loginFromPublish');
+            const registerFromPublish = document.getElementById('registerFromPublish');
+            const publishFirstAd = document.getElementById('publishFirstAd');
+            const publishForm = document.getElementById('publishForm');
+            const publishNotConnected = document.getElementById('publishNotConnected');
+            const toggleLoginPassword = document.getElementById('toggleLoginPassword');
+            const toggleRegisterPassword = document.getElementById('toggleRegisterPassword');
+            const toggleConfirmPassword = document.getElementById('toggleConfirmPassword');
+            const photoUpload = document.getElementById('photoUpload');
+            const propertyPhotos = document.getElementById('propertyPhotos');
+            const cancelDelete = document.getElementById('cancelDelete');
+            const confirmDelete = document.getElementById('confirmDelete');
+            const profileForm = document.getElementById('profileForm');
+
+            // Ouvrir modale de connexion
+            loginBtn.addEventListener('click', function() {
+                loginModal.style.display = 'flex';
+                authDropdown.classList.remove('show');
+            });
+
+            // Ouvrir modale d'inscription
+            registerBtn.addEventListener('click', function() {
+                registerModal.style.display = 'flex';
+                authDropdown.classList.remove('show');
+            });
+
+            // Ouvrir modale de publication
+            publishBtn.addEventListener('click', function() {
+                if (currentUser) {
+                    // Utilisateur connecté, afficher le formulaire
+                    publishNotConnected.style.display = 'none';
+                    publishForm.style.display = 'block';
+                    
+                    // Initialiser la carte de localisation
+                    setTimeout(() => {
+                        initLocationMap();
+                    }, 100);
+                } else {
+                    // Utilisateur non connecté, afficher message
+                    publishNotConnected.style.display = 'block';
+                    publishForm.style.display = 'none';
+                }
+                publishModal.style.display = 'flex';
+            });
+
+            // Ouvrir tableau de bord
+            dashboardBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                showHomePage();
+                document.getElementById('dashboard').style.display = 'block';
+                document.querySelector('.hero').style.display = 'none';
+                document.querySelector('.features').style.display = 'none';
+                document.querySelector('.properties').style.display = 'none';
+                
+                // Mettre à jour les informations du tableau de bord
+                if (currentUser) {
+                    document.getElementById('dashboardAvatar').textContent = currentUser.username.charAt(0);
+                    document.getElementById('dashboardName').textContent = currentUser.username;
+                    document.getElementById('dashboardType').textContent = 
+                        currentUser.type === 'bailleur' ? 'Bailleur/Vendeur' : 'Locataire/Acheteur';
+                    
+                    // Statistiques pour les vendeurs/bailleurs
+                    if (currentUser.type === 'bailleur') {
+                        const userProperties = sampleProperties.filter(p => p.userId === currentUser.id);
+                        const activeProperties = userProperties.length;
+                        const totalContacts = Math.floor(Math.random() * 100);
+                        const totalViews = Math.floor(Math.random() * 1000);
+                        const responseRate = Math.floor(Math.random() * 100);
+                        
+                        document.getElementById('activePropertiesCount').textContent = activeProperties;
+                        document.getElementById('totalContactsCount').textContent = totalContacts;
+                        document.getElementById('totalViewsCount').textContent = totalViews;
+                        document.getElementById('responseRate').textContent = responseRate + '%';
+                    }
+                    
+                    document.getElementById('affiliatesCount').textContent = currentUser.affiliates || 0;
+                    document.getElementById('totalEarnings').textContent = (currentUser.earnings || 0) + ' FCFA';
+                    document.getElementById('subscriptionPlan').textContent = currentUser.subscription || 'Plan Gratuit';
+                    document.getElementById('subscriptionExpiry').textContent = 'Expire le: ' + (currentUser.expiry || '31/12/2023');
+                    document.getElementById('affiliateCode').textContent = currentUser.affiliateCode || 'immobenin.bj/affiliate/ABC123';
+                }
+                
+                userDropdown.classList.remove('show');
+            });
+
+            // Ouvrir mes annonces
+            myPropertiesBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                showHomePage();
+                document.getElementById('myProperties').style.display = 'block';
+                document.querySelector('.hero').style.display = 'none';
+                document.querySelector('.features').style.display = 'none';
+                document.querySelector('.properties').style.display = 'none';
+                displayMyProperties();
+                userDropdown.classList.remove('show');
+            });
+
+            // Ouvrir plans d'abonnement
+            subscriptionPlansBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                showHomePage();
+                document.getElementById('abonnements').style.display = 'block';
+                document.querySelector('.hero').style.display = 'none';
+                document.querySelector('.features').style.display = 'none';
+                document.querySelector('.properties').style.display = 'none';
+                userDropdown.classList.remove('show');
+            });
+
+            // Déconnexion
+            logoutBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                currentUser = null;
+                document.getElementById('authMenu').style.display = 'block';
+                userMenu.style.display = 'none';
+                userDropdown.classList.remove('show');
+                alert('Déconnexion réussie!');
+                showHomePage();
+            });
+
+            // Afficher/masquer le menu utilisateur
+            userAvatar.addEventListener('click', function() {
+                userDropdown.classList.toggle('show');
+            });
+
+            // Fermer le menu utilisateur en cliquant ailleurs
+            document.addEventListener('click', function(e) {
+                if (!userMenu.contains(e.target)) {
+                    userDropdown.classList.remove('show');
+                }
+            });
+
+            // Ouvrir modal des termes depuis l'inscription
+            showTerms.addEventListener('click', function(e) {
+                e.preventDefault();
+                registerModal.style.display = 'none';
+                termsModal.style.display = 'flex';
+            });
+
+            // Accepter les termes
+            acceptTermsBtn.addEventListener('click', function() {
+                document.getElementById('acceptTerms').checked = true;
+                termsModal.style.display = 'none';
+                registerModal.style.display = 'flex';
+            });
+
+            // Fermer modal de confirmation d'email
+            closeEmailModal.addEventListener('click', function() {
+                emailConfirmationModal.style.display = 'none';
+            });
+
+            // Connexion depuis la publication
+            loginFromPublish.addEventListener('click', function() {
+                publishModal.style.display = 'none';
+                loginModal.style.display = 'flex';
+            });
+
+            // Inscription depuis la publication
+            registerFromPublish.addEventListener('click', function() {
+                publishModal.style.display = 'none';
+                registerModal.style.display = 'flex';
+            });
+
+            // Publier première annonce
+            publishFirstAd.addEventListener('click', function() {
+                document.getElementById('myProperties').style.display = 'none';
+                publishBtn.click();
+            });
+
+            // Annuler suppression
+            cancelDelete.addEventListener('click', function() {
+                deleteConfirmationModal.style.display = 'none';
+                propertyToDelete = null;
+            });
+
+            // Confirmer suppression
+            confirmDelete.addEventListener('click', function() {
+                if (propertyToDelete) {
+                    deleteProperty(propertyToDelete);
+                    deleteConfirmationModal.style.display = 'none';
+                    propertyToDelete = null;
+                }
+            });
+
+            // Basculer la visibilité des mots de passe
+            toggleLoginPassword.addEventListener('click', function() {
+                const passwordInput = document.getElementById('loginPassword');
+                passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+            });
+
+            toggleRegisterPassword.addEventListener('click', function() {
+                const passwordInput = document.getElementById('registerPassword');
+                passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+            });
+
+            toggleConfirmPassword.addEventListener('click', function() {
+                const passwordInput = document.getElementById('registerConfirmPassword');
+                passwordInput.type = passwordInput.type === 'password' ? 'text' : 'password';
+            });
+
+            // Gestion du téléchargement d'images
+            photoUpload.addEventListener('click', function() {
+                propertyPhotos.click();
+            });
+
+            propertyPhotos.addEventListener('change', function(e) {
+                handleImageUpload(e.target.files);
+            });
+
+            // Fermer modales
+            closeButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    loginModal.style.display = 'none';
+                    registerModal.style.display = 'none';
+                    publishModal.style.display = 'none';
+                    deleteConfirmationModal.style.display = 'none';
+                    termsModal.style.display = 'none';
+                    emailConfirmationModal.style.display = 'none';
+                });
+            });
+
+            // Basculer entre connexion et inscription
+            showRegister.addEventListener('click', function(e) {
+                e.preventDefault();
+                loginModal.style.display = 'none';
+                registerModal.style.display = 'flex';
+            });
+
+            showLogin.addEventListener('click', function(e) {
+                e.preventDefault();
+                registerModal.style.display = 'none';
+                loginModal.style.display = 'flex';
+            });
+
+            // Fermer modales en cliquant à l'extérieur
+            window.addEventListener('click', function(e) {
+                if (e.target === loginModal) {
+                    loginModal.style.display = 'none';
+                }
+                if (e.target === registerModal) {
+                    registerModal.style.display = 'none';
+                }
+                if (e.target === publishModal) {
+                    publishModal.style.display = 'none';
+                }
+                if (e.target === deleteConfirmationModal) {
+                    deleteConfirmationModal.style.display = 'none';
+                }
+                if (e.target === termsModal) {
+                    termsModal.style.display = 'none';
+                }
+                if (e.target === emailConfirmationModal) {
+                    emailConfirmationModal.style.display = 'none';
+                }
+            });
+
+            // Validation du mot de passe
+            function validatePassword(password) {
+                const minLength = 8;
+                const hasUpperCase = /[A-Z]/.test(password);
+                const hasLowerCase = /[a-z]/.test(password);
+                const hasNumbers = /\d/.test(password);
+                
+                if (password.length < minLength) {
+                    return "Le mot de passe doit contenir au moins 8 caractères";
+                }
+                if (!hasUpperCase) {
+                    return "Le mot de passe doit contenir au moins une majuscule";
+                }
+                if (!hasLowerCase) {
+                    return "Le mot de passe doit contenir au moins une minuscule";
+                }
+                if (!hasNumbers) {
+                    return "Le mot de passe doit contenir au moins un chiffre";
+                }
+                return null;
+            }
+
+            // Écouter les changements du mot de passe
+            document.getElementById('registerPassword').addEventListener('input', function() {
+                const password = this.value;
+                const errorElement = document.getElementById('passwordError');
+                const error = validatePassword(password);
+                
+                if (error) {
+                    errorElement.textContent = error;
+                    errorElement.style.display = 'block';
+                } else {
+                    errorElement.style.display = 'none';
+                }
+            });
+
+            // Charger les données du profil
+            function loadProfileData() {
+                if (!currentUser) return;
+                
+                document.getElementById('profileAvatar').textContent = currentUser.username.charAt(0);
+                document.getElementById('profileName').textContent = currentUser.username;
+                document.getElementById('profileType').textContent = currentUser.type === 'bailleur' ? 'Bailleur/Vendeur' : 'Locataire/Acheteur';
+                document.getElementById('profileUsername').value = currentUser.username;
+                document.getElementById('profileEmail').value = currentUser.email;
+                document.getElementById('profilePhone').value = currentUser.phone || '';
+                document.getElementById('profileCommune').value = currentUser.commune || '';
+            }
+
+            // Gestion du formulaire de profil
+            profileForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const username = document.getElementById('profileUsername').value;
+                const email = document.getElementById('profileEmail').value;
+                const phone = document.getElementById('profilePhone').value;
+                const commune = document.getElementById('profileCommune').value;
+                
+                // Mettre à jour les informations de l'utilisateur
+                currentUser.username = username;
+                currentUser.email = email;
+                currentUser.phone = phone;
+                currentUser.commune = commune;
+                
+                // Mettre à jour l'affichage
+                document.getElementById('userAvatar').textContent = username.charAt(0);
+                document.getElementById('dashboardAvatar').textContent = username.charAt(0);
+                document.getElementById('dashboardName').textContent = username;
+                document.getElementById('profileAvatar').textContent = username.charAt(0);
+                document.getElementById('profileName').textContent = username;
+                
+                alert('Profil mis à jour avec succès!');
+            });
+
+            // Gestion des formulaires
+            document.getElementById('loginForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const emailOrUsername = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                
+                // Simulation de connexion
+                currentUser = {
+                    id: "user1",
+                    username: "UtilisateurTest",
+                    name: "Utilisateur Test",
+                    email: "test@example.com",
+                    phone: "+229 60 00 00 00",
+                    commune: "Cotonou",
+                    type: "bailleur",
+                    affiliates: 5,
+                    earnings: 125000,
+                    subscription: "Plan Premium",
+                    expiry: "31/12/2024",
+                    affiliateCode: "immobenin.bj/affiliate/USER123"
+                };
+                
+                alert('Connexion réussie!');
+                loginModal.style.display = 'none';
+                
+                // Mettre à jour l'interface
+                document.getElementById('authMenu').style.display = 'none';
+                userMenu.style.display = 'block';
+                document.getElementById('userAvatar').textContent = currentUser.username.charAt(0);
+            });
+
+            document.getElementById('registerForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const username = document.getElementById('registerUsername').value;
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const phone = document.getElementById('registerPhone').value;
+                const commune = document.getElementById('registerCommune').value;
+                const type = document.getElementById('registerType').value;
+                const password = document.getElementById('registerPassword').value;
+                const confirmPassword = document.getElementById('registerConfirmPassword').value;
+                const acceptTerms = document.getElementById('acceptTerms').checked;
+                
+                // Validation du mot de passe
+                const passwordError = validatePassword(password);
+                if (passwordError) {
+                    alert(passwordError);
+                    return;
+                }
+                
+                if (password !== confirmPassword) {
+                    alert('Les mots de passe ne correspondent pas!');
+                    return;
+                }
+                
+                if (!acceptTerms) {
+                    alert('Vous devez accepter les termes et conditions!');
+                    return;
+                }
+                
+                // Simulation d'inscription
+                currentUser = {
+                    id: "user" + Math.floor(Math.random() * 1000),
+                    username: username,
+                    name: name,
+                    email: email,
+                    phone: phone,
+                    commune: commune,
+                    type: type,
+                    affiliates: 0,
+                    earnings: 0,
+                    subscription: "Plan Gratuit",
+                    expiry: "31/12/2023",
+                    affiliateCode: "immobenin.bj/affiliate/" + Math.random().toString(36).substr(2, 8).toUpperCase()
+                };
+                
+                // Afficher la confirmation d'email
+                registerModal.style.display = 'none';
+                emailConfirmationModal.style.display = 'flex';
+                
+                // Mettre à jour l'interface (après confirmation email)
+                setTimeout(() => {
+                    document.getElementById('authMenu').style.display = 'none';
+                    userMenu.style.display = 'block';
+                    document.getElementById('userAvatar').textContent = currentUser.username.charAt(0);
+                }, 2000);
+            });
+
+            // Gestion de la publication d'annonce
+            document.getElementById('publishForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (!currentUser) {
+                    alert('Vous devez être connecté pour publier une annonce');
+                    return;
+                }
+                
+                if (selectedImages.length === 0) {
+                    alert('Veuillez télécharger au moins une photo de la propriété');
+                    return;
+                }
+                
+                const areaValue = document.getElementById('publishAreaValue').value;
+                const areaUnit = document.getElementById('publishAreaUnit').value;
+                const area = areaValue + ' ' + areaUnit;
+                
+                const latitude = parseFloat(document.getElementById('publishLatitude').value) || 6.3725;
+                const longitude = parseFloat(document.getElementById('publishLongitude').value) || 2.3581;
+                
+                // Récupérer les caractéristiques sélectionnées
+                const features = [];
+                document.querySelectorAll('input[name="features"]:checked').forEach(checkbox => {
+                    features.push(checkbox.value);
+                });
+                
+                const newProperty = {
+                    id: propertyIdCounter++,
+                    title: document.getElementById('publishTitle').value,
+                    price: document.getElementById('publishPrice').value,
+                    location: document.getElementById('publishLocation').value,
+                    commune: document.getElementById('publishCommune').value,
+                    type: document.getElementById('publishPropertyType').value,
+                    offerType: document.getElementById('publishType').value,
+                    bedrooms: parseInt(document.getElementById('publishBedrooms').value) || 0,
+                    bathrooms: parseInt(document.getElementById('publishBathrooms').value) || 0,
+                    area: area,
+                    description: document.getElementById('publishDescription').value,
+                    features: features,
+                    images: selectedImages,
+                    latitude: latitude,
+                    longitude: longitude,
+                    publisher: currentUser.username,
+                    userId: currentUser.id
+                };
+                
+                // Ajouter la nouvelle propriété
+                sampleProperties.unshift(newProperty);
+                
+                // Réafficher les propriétés
+                displayProperties();
+                
+                // Fermer le modal et réinitialiser le formulaire
+                publishModal.style.display = 'none';
+                this.reset();
+                selectedImages = [];
+                document.getElementById('imagePreview').innerHTML = '';
+                document.getElementById('publishLatitude').value = "6.3725";
+                document.getElementById('publishLongitude').value = "2.3581";
+                
+                // Décocher toutes les cases de caractéristiques
+                document.querySelectorAll('input[name="features"]').forEach(checkbox => {
+                    checkbox.checked = false;
+                });
+                
+                alert('Annonce publiée avec succès!');
+            });
+        });
+    </script>
+</body>
+</html>
